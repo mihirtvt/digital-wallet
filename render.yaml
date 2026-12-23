@@ -1,0 +1,28 @@
+# Render Blueprint: one always-on Node web service (the wallet needs a
+# long-running process for its write lock, worker processes and live feed).
+# Deploy: Render dashboard -> New -> Blueprint -> pick this repository.
+services:
+  - type: web
+    name: digital-wallet
+    runtime: node
+    plan: free
+    # The server has no runtime dependencies; Playwright is only for tests.
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # The free plan has a small CPU share: two workers still run requests
+      # in parallel without wasting memory.
+      - key: WORKERS
+        value: "2"
+      # A random secret for /admin/reconcile instead of the public dev token.
+      # Read it in the Render dashboard -> Environment.
+      - key: ADMIN_TOKEN
+        generateValue: true
+      # Free instances have no persistent disk: this file is reset when the
+      # service restarts or sleeps. Add a disk and point this at it to keep data.
+      - key: DB_FILE
+        value: wallet.db

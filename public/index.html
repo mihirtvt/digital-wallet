@@ -216,7 +216,8 @@
         <form id="reconcile-form" class="row-form">
           <div class="field grow">
             <label for="admin-token">Admin token</label>
-            <input id="admin-token" type="password" autocomplete="off" value="dev-admin-token">
+            <input id="admin-token" type="password" autocomplete="off" aria-describedby="admin-token-help" required>
+            <p id="admin-token-help" class="help">Locally: <code>dev-admin-token</code>. On Render: the <code>ADMIN_TOKEN</code> value in the dashboard.</p>
           </div>
           <button class="btn btn-ghost" type="submit">Run check</button>
         </form>

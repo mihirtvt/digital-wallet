@@ -45,6 +45,21 @@ npx playwright install chromium
 npm test                       # all Playwright tests: API + desktop UI + mobile UI
 ```
 
+### Deploy on Render
+
+The repository includes a [render.yaml](render.yaml) blueprint.
+
+1. On [render.com](https://render.com), choose **New → Blueprint** and pick this GitHub repository.
+2. Click **Apply**. Render installs, starts `npm start`, and checks `/health`. The app is then live at `https://digital-wallet-xxxx.onrender.com`.
+3. The admin reconciliation token is generated for you: find `ADMIN_TOKEN` under the service's **Environment** tab.
+
+On the free plan, the service sleeps after about 15 minutes without visits; the first visit after that takes about a minute to wake it.
+The database is reset when it restarts or sleeps, because free services have no persistent disk. To keep data, use a paid instance with
+a disk mounted at, for example, `/var/data`, and set `DB_FILE=/var/data/wallet.db`.
+
+**Why not Vercel or other serverless hosts:** they run each request in a short-lived function with a read-only filesystem. This server
+needs one long-running process that owns the database file, holds the write lock and keeps live-feed connections open.
+
 | Environment variable | Default | Meaning |
 |---|---|---|
 | `PORT` | `3000` | HTTP port |
