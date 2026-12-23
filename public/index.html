@@ -1,0 +1,368 @@
+﻿<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070b16">
+<title>Digital Wallet</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/glass.css">
+<link rel="stylesheet" href="/styles.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<!-- Icon sprite (Lucide, ISC licence). Decorative: every use sits next to text or has aria-hidden. -->
+<svg class="sprite" width="0" height="0" aria-hidden="true">
+  <defs>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></symbol>
+    <symbol id="i-receive" viewBox="0 0 24 24"><path d="M17 7 7 17"/><path d="M17 17H7V7"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-ledger" viewBox="0 0 24 24"><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M10.73 5.08a10.74 10.74 0 0 1 11.2 6.57 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-1.44 2.49"/><path d="M14.08 14.16a3 3 0 0 1-4.24-4.24"/><path d="M17.48 17.5a10.75 10.75 0 0 1-15.42-5.15 1 1 0 0 1 0-.7 10.75 10.75 0 0 1 4.45-5.14"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><path d="m2 2 20 20"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .71-1.53l7-6a2 2 0 0 1 2.58 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+    <symbol id="i-bank" viewBox="0 0 24 24"><path d="M10 18v-7"/><path d="M11.12 2.2a2 2 0 0 1 1.76 0l7.87 3.85c.47.23.31.95-.22.95H3.47c-.53 0-.69-.72-.22-.95z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  </defs>
+</svg>
+
+<div class="scene" aria-hidden="true"></div>
+
+<div id="offline" class="offline-banner" role="status" hidden>
+  <svg class="icon" aria-hidden="true"><use href="#i-wifi-off"/></svg>
+  <span>You're offline. Payments are paused. When you're back, nothing will be charged twice.</span>
+</div>
+
+<!-- ===================== Sign in / sign up ===================== -->
+<main id="auth-view" class="auth" hidden>
+  <section class="auth-copy">
+    <div class="brand brand-lg"><svg class="icon" aria-hidden="true"><use href="#i-wallet"/></svg><span>Digital Wallet</span></div>
+    <h1>Pay anyone in seconds.<br><span class="accent-text">Every rupee accounted for.</span></h1>
+    <ul class="trust-list">
+      <li><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg><div><strong>PIN on every payment</strong><span>Locks after 5 wrong tries, so a lost phone can't be emptied.</span></div></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg><div><strong>Bad network? Never charged twice</strong><span>Every payment has one key. Retries are recognised and ignored.</span></div></li>
+      <li><svg class="icon" aria-hidden="true"><use href="#i-ledger"/></svg><div><strong>Reconciled to the paisa</strong><span>A double-entry ledger that can't be edited, checked every day.</span></div></li>
+    </ul>
+  </section>
+
+  <section class="auth-card glass" aria-labelledby="auth-title">
+    <div>
+      <h2 id="auth-title" class="sr-only">Sign in or create an account</h2>
+      <div class="segmented" role="tablist" aria-label="Account">
+        <button role="tab" id="tab-signup" aria-selected="true" aria-controls="signup-form">Create account</button>
+        <button role="tab" id="tab-login" aria-selected="false" aria-controls="login-form" tabindex="-1">Sign in</button>
+      </div>
+
+      <form id="signup-form" class="glass-plate form" role="tabpanel" aria-labelledby="tab-signup" novalidate>
+        <div class="field">
+          <label for="su-name">Full name</label>
+          <input id="su-name" name="name" autocomplete="name" required maxlength="60">
+        </div>
+        <div class="field">
+          <label for="su-handle">Choose a handle</label>
+          <div class="input-prefix"><span aria-hidden="true">@</span>
+            <input id="su-handle" name="handle" autocomplete="username" required minlength="3" maxlength="20"
+                   pattern="[A-Za-z0-9_]{3,20}" aria-describedby="su-handle-help" autocapitalize="none" spellcheck="false"></div>
+          <p id="su-handle-help" class="help">People pay you at this handle. 3-20 letters, numbers or _.</p>
+        </div>
+        <div class="field">
+          <label for="su-pin">Set a payment PIN</label>
+          <input id="su-pin" name="pin" type="password" inputmode="numeric" autocomplete="new-password"
+                 required minlength="4" maxlength="6" pattern="\d{4,6}" aria-describedby="su-pin-help">
+          <p id="su-pin-help" class="help">4-6 digits. Avoid 1234 or 0000.</p>
+        </div>
+        <p class="form-error" role="alert" data-error></p>
+        <button class="btn btn-primary btn-block" type="submit">Create account</button>
+      </form>
+
+      <form id="login-form" class="glass-plate form" role="tabpanel" aria-labelledby="tab-login" hidden novalidate>
+        <div class="field">
+          <label for="li-handle">Handle</label>
+          <div class="input-prefix"><span aria-hidden="true">@</span>
+            <input id="li-handle" name="handle" autocomplete="username" required autocapitalize="none" spellcheck="false"></div>
+        </div>
+        <div class="field">
+          <label for="li-pin">PIN</label>
+          <input id="li-pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" required maxlength="6">
+        </div>
+        <p class="form-error" role="alert" data-error></p>
+        <button class="btn btn-primary btn-block" type="submit">Sign in</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- ===================== Wallet ===================== -->
+<div id="app-view" class="app" hidden>
+  <main class="screen">
+    <!-- ---------- Home ---------- -->
+    <section id="view-home" class="view" aria-labelledby="greeting">
+      <header class="greet">
+        <span class="avatar avatar-lg" id="me-avatar" aria-hidden="true"></span>
+        <div class="greet-text">
+          <h1 id="greeting">Hi, <span id="me-first"></span></h1>
+          <span id="live" class="live" data-state="connecting" role="status"><span class="dot" aria-hidden="true"></span><span class="live-text">Connecting…</span></span>
+        </div>
+        <button id="open-requests" class="icon-btn bell" type="button" aria-haspopup="dialog">
+          <svg class="icon" aria-hidden="true"><use href="#i-bell"/></svg>
+          <span class="sr-only" id="bell-label">Requests</span>
+          <span id="pending-badge" class="bell-badge" aria-hidden="true" hidden></span>
+        </button>
+      </header>
+
+      <section class="balance-card glass" aria-labelledby="balance-label">
+        <svg class="waves" viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 150 C 80 110, 160 190, 240 140 S 360 80, 400 110"/>
+          <path d="M0 170 C 90 130, 170 205, 250 160 S 360 105, 400 135"/>
+          <path d="M0 190 C 100 150, 180 215, 260 180 S 360 130, 400 160"/>
+          <path d="M120 0 C 160 60, 260 40, 300 90 S 380 150, 400 120"/>
+        </svg>
+        <div class="balance-top">
+          <h2 id="balance-label" class="eyebrow">Available balance</h2>
+          <button id="toggle-balance" class="eye-btn" type="button" aria-pressed="false" title="Hide balance">
+            <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg><span class="sr-only">Hide balance</span>
+          </button>
+        </div>
+        <p class="balance" data-testid="balance" aria-live="polite">₹0.00</p>
+      </section>
+
+      <nav class="tiles" aria-label="Quick actions">
+        <button class="tile" type="button" data-open="topup-dialog"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></span>Add money</button>
+        <button class="tile" type="button" data-open="send-dialog"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>Send</button>
+        <button class="tile" type="button" data-open="request-dialog"><span class="tile-icon"><svg class="icon" aria-hidden="true"><use href="#i-receive"/></svg></span>Request</button>
+      </nav>
+
+      <section class="recent" aria-labelledby="recent-title">
+        <div class="section-head">
+          <h2 id="recent-title">Recent activity</h2>
+          <a class="link-btn" href="#history">See all</a>
+        </div>
+        <ul id="recent" class="list"></ul>
+      </section>
+    </section>
+
+    <!-- ---------- History ---------- -->
+    <section id="view-history" class="view" aria-labelledby="history-title" hidden>
+      <header class="view-head">
+        <h1 id="history-title">History</h1>
+        <button id="export" class="btn btn-ghost btn-sm" type="button"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Statement (CSV)</button>
+      </header>
+      <div class="segmented segmented-sm" role="group" aria-label="Filter activity">
+        <button type="button" data-filter="" aria-pressed="true">All</button>
+        <button type="button" data-filter="in" aria-pressed="false">Money in</button>
+        <button type="button" data-filter="out" aria-pressed="false">Money out</button>
+      </div>
+      <div class="panel list-panel">
+        <ul id="history" class="list"></ul>
+        <button id="load-more" class="btn btn-ghost btn-block" type="button" hidden>Load more</button>
+      </div>
+    </section>
+
+    <!-- ---------- Profile ---------- -->
+    <section id="view-profile" class="view" aria-labelledby="profile-title" hidden>
+      <header class="view-head"><h1 id="profile-title">Profile</h1></header>
+      <div class="panel profile-card">
+        <span class="avatar avatar-xl" id="me-avatar-lg" aria-hidden="true"></span>
+        <div>
+          <p id="me-name" class="profile-name"></p>
+          <p id="me-handle" class="profile-handle"></p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 class="panel-title">Daily sending limit</h2>
+        <div class="limit">
+          <div class="limit-row"><span>Sent today</span><span id="limit-text">₹0 of ₹1,00,000</span></div>
+          <div class="meter" role="meter" id="limit-meter" aria-label="Daily sending limit used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+          <p class="help">Resets at midnight (IST). Protects you if your phone is lost or a payment is a mistake.</p>
+        </div>
+      </div>
+
+      <div class="panel settings">
+        <h2 class="panel-title">Settings</h2>
+        <button id="toggle-transparency" class="setting" type="button" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+          <span class="setting-text"><span class="setting-name">Reduce transparency</span><span class="setting-sub">Use solid surfaces instead of glass</span></span>
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+        <button id="logout" class="setting" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg>
+          <span class="setting-text"><span class="setting-name">Sign out</span><span class="setting-sub">Ends the session on this device only</span></span>
+          <svg class="icon chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+        </button>
+      </div>
+
+      <details class="panel admin">
+        <summary><svg class="icon" aria-hidden="true"><use href="#i-ledger"/></svg>End-of-day reconciliation (admin)</summary>
+        <form id="reconcile-form" class="row-form">
+          <div class="field grow">
+            <label for="admin-token">Admin token</label>
+            <input id="admin-token" type="password" autocomplete="off" value="dev-admin-token">
+          </div>
+          <button class="btn btn-ghost" type="submit">Run check</button>
+        </form>
+        <div id="reconcile-result" class="reconcile" role="status"></div>
+      </details>
+    </section>
+  </main>
+
+  <nav class="tabbar glass" aria-label="Main">
+    <a href="#home" data-tab="home" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg><span>Home</span></a>
+    <a href="#history" data-tab="history"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span>History</span></a>
+    <a href="#profile" data-tab="profile"><svg class="icon" aria-hidden="true"><use href="#i-user"/></svg><span>Profile</span></a>
+  </nav>
+</div>
+
+<!-- ===================== Dialogs ===================== -->
+<dialog id="requests-dialog" class="sheet glass" aria-labelledby="requests-title">
+  <div class="sheet-inner">
+    <header class="sheet-head"><h2 id="requests-title">Requests</h2><button class="icon-btn" type="button" data-close><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Close</span></button></header>
+    <div class="segmented segmented-sm" role="tablist" aria-label="Requests">
+      <button role="tab" id="rq-tab-in" aria-selected="true" aria-controls="rq-in">To pay</button>
+      <button role="tab" id="rq-tab-out" aria-selected="false" aria-controls="rq-out" tabindex="-1">Sent by me</button>
+    </div>
+    <div class="glass-plate list-plate">
+      <ul id="rq-in" class="list" role="tabpanel" aria-labelledby="rq-tab-in"></ul>
+      <ul id="rq-out" class="list" role="tabpanel" aria-labelledby="rq-tab-out" hidden></ul>
+    </div>
+  </div>
+</dialog>
+<dialog id="topup-dialog" class="sheet glass" aria-labelledby="topup-title">
+  <form method="dialog" class="sheet-inner" id="topup-form" novalidate>
+    <header class="sheet-head"><h2 id="topup-title">Add money</h2><button class="icon-btn" value="cancel" formnovalidate type="submit"><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Close</span></button></header>
+    <div class="glass-plate form">
+      <div class="field">
+        <label for="topup-amount">Amount</label>
+        <div class="input-prefix input-amount"><span aria-hidden="true">₹</span><input id="topup-amount" inputmode="decimal" autocomplete="off" required></div>
+        <div class="chips" data-amount-for="topup-amount"><button type="button" data-chip="500">₹500</button><button type="button" data-chip="1000">₹1,000</button><button type="button" data-chip="5000">₹5,000</button></div>
+      </div>
+      <p class="help">From your linked bank account. Up to ₹1,00,000 at a time.</p>
+      <p class="form-error" role="alert" data-error></p>
+    </div>
+    <button class="btn btn-primary btn-block" value="submit" type="submit">Add money</button>
+  </form>
+</dialog>
+
+<dialog id="send-dialog" class="sheet glass" aria-labelledby="send-title">
+  <div class="sheet-inner">
+    <header class="sheet-head"><h2 id="send-title">Send money</h2><button class="icon-btn" type="button" data-close><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Close</span></button></header>
+
+    <form id="send-step-details" class="step" novalidate>
+      <div class="glass-plate form">
+        <div class="field">
+          <label for="send-to">To</label>
+          <div class="input-prefix"><span aria-hidden="true">@</span><input id="send-to" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="send-to-status"></div>
+          <p id="send-to-status" class="recipient" aria-live="polite"></p>
+        </div>
+        <div class="field">
+          <label for="send-amount">Amount</label>
+          <div class="input-prefix input-amount"><span aria-hidden="true">₹</span><input id="send-amount" inputmode="decimal" autocomplete="off" required></div>
+          <div class="chips" data-amount-for="send-amount"><button type="button" data-chip="100">₹100</button><button type="button" data-chip="500">₹500</button><button type="button" data-chip="2000">₹2,000</button></div>
+        </div>
+        <div class="field">
+          <label for="send-note">Note <span class="optional">(optional)</span></label>
+          <input id="send-note" maxlength="140" autocomplete="off">
+        </div>
+        <p class="form-error" role="alert" data-error></p>
+      </div>
+      <button class="btn btn-primary btn-block" type="submit">Review payment</button>
+    </form>
+
+    <form id="send-step-confirm" class="step" hidden novalidate>
+      <div class="review">
+        <p class="review-label">You're paying</p>
+        <p class="review-amount" data-review-amount></p>
+        <p class="review-to"><span class="avatar" data-review-avatar aria-hidden="true"></span><span><strong data-review-name></strong><span class="muted" data-review-handle></span></span></p>
+        <p class="review-note muted" data-review-note></p>
+      </div>
+      <div class="glass-plate form">
+        <div class="field">
+          <label for="send-pin"><svg class="icon icon-inline" aria-hidden="true"><use href="#i-lock"/></svg>Enter PIN to pay</label>
+          <input id="send-pin" class="pin-input" type="password" inputmode="numeric" autocomplete="off" required maxlength="6">
+        </div>
+        <p class="form-error" role="alert" data-error></p>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" type="button" data-back>Back</button>
+        <button class="btn btn-primary grow" type="submit" data-pay-label>Pay</button>
+      </div>
+    </form>
+
+    <div id="send-step-done" class="step done" hidden>
+      <div class="done-mark" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></div>
+      <p class="done-title" role="status" data-done-title></p>
+      <p class="muted mono" data-done-ref></p>
+      <button class="btn btn-primary btn-block" type="button" data-close>Done</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="request-dialog" class="sheet glass" aria-labelledby="request-title">
+  <form id="request-form" class="sheet-inner" novalidate>
+    <header class="sheet-head"><h2 id="request-title">Request money</h2><button class="icon-btn" type="button" data-close><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Close</span></button></header>
+    <div class="glass-plate form">
+      <div class="field">
+        <label for="request-from">From</label>
+        <div class="input-prefix"><span aria-hidden="true">@</span><input id="request-from" autocomplete="off" autocapitalize="none" spellcheck="false" required aria-describedby="request-from-status"></div>
+        <p id="request-from-status" class="recipient" aria-live="polite"></p>
+      </div>
+      <div class="field">
+        <label for="request-amount">Amount</label>
+        <div class="input-prefix input-amount"><span aria-hidden="true">₹</span><input id="request-amount" inputmode="decimal" autocomplete="off" required></div>
+      </div>
+      <div class="field">
+        <label for="request-note">What's it for? <span class="optional">(optional)</span></label>
+        <input id="request-note" maxlength="140" autocomplete="off" placeholder="e.g. Dinner split">
+      </div>
+      <p class="form-error" role="alert" data-error></p>
+    </div>
+    <button class="btn btn-primary btn-block" type="submit">Send request</button>
+  </form>
+</dialog>
+
+<dialog id="pin-dialog" class="sheet glass" aria-labelledby="pin-title">
+  <form id="pin-form" class="sheet-inner" novalidate>
+    <header class="sheet-head"><h2 id="pin-title">Confirm</h2><button class="icon-btn" type="button" data-close><svg class="icon" aria-hidden="true"><use href="#i-x"/></svg><span class="sr-only">Close</span></button></header>
+    <div class="review">
+      <p class="review-label" data-pin-label></p>
+      <p class="review-amount" data-pin-amount></p>
+      <p class="review-to"><span class="avatar" data-pin-avatar aria-hidden="true"></span><span><strong data-pin-name></strong><span class="muted" data-pin-handle></span></span></p>
+    </div>
+    <div class="glass-plate form">
+      <div class="field" data-refund-field hidden>
+        <label for="refund-amount">Refund amount</label>
+        <div class="input-prefix input-amount"><span aria-hidden="true">₹</span><input id="refund-amount" inputmode="decimal" autocomplete="off"></div>
+        <p class="help" data-refund-help></p>
+      </div>
+      <div class="field">
+        <label for="pin-input"><svg class="icon icon-inline" aria-hidden="true"><use href="#i-lock"/></svg>Enter PIN</label>
+        <input id="pin-input" class="pin-input" type="password" inputmode="numeric" autocomplete="off" required maxlength="6">
+      </div>
+      <p class="form-error" role="alert" data-error></p>
+    </div>
+    <button class="btn btn-primary btn-block" type="submit" data-pin-submit>Confirm</button>
+  </form>
+</dialog>
+
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>
