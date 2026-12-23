@@ -279,6 +279,19 @@ input[aria-invalid="true"] { border-color: var(--red-strong); }
 .skeleton { height: 56px; border-radius: 12px; background: linear-gradient(90deg, var(--panel-2), #1a2540, var(--panel-2)); background-size: 200% 100%; animation: shimmer 1.4s infinite; margin: 8px 0; border: 0 !important; }
 @keyframes shimmer { to { background-position: -200% 0; } }
 
+/* Requests: a card per request, the reason always shown in full */
+.list > li.rq { display: grid; gap: 10px; align-items: stretch; padding: 16px 2px; }
+.rq-top { display: flex; align-items: center; gap: 12px; }
+.rq-who { font-weight: 600; overflow-wrap: anywhere; }
+.rq-reason {
+  margin-left: 56px; padding: 10px 12px; border-radius: 12px; background: rgb(255 255 255 / .07);
+  font-size: 15px; line-height: 1.45; overflow-wrap: anywhere; white-space: pre-line;
+}
+.rq-reason.is-empty { background: transparent; padding: 0 0 0 0; color: var(--muted); font-size: 14px; }
+.rq-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin-left: 56px; }
+.rq.is-closed .rq-reason { opacity: .8; }
+.toast-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.toast-action { flex: none; }
 /* Profile */
 .profile-card { display: flex; align-items: center; gap: 16px; }
 .profile-name { font-size: 20px; font-weight: 700; }
@@ -382,6 +395,7 @@ dialog.sheet[open] { animation: sheet-in .24s var(--ease); }
   .tile { min-height: 100px; font-size: 14px; }
   .panel { padding: 16px; }
   .view-head .btn { width: 100%; }
+  .rq-reason, .rq-actions { margin-left: 0; }
   .row-form { flex-direction: column; align-items: stretch; }
   dialog.sheet { margin: auto auto 0; width: 100vw; max-width: 100vw; --glass-radius: 28px 28px 0 0; border-radius: 28px 28px 0 0; padding-bottom: env(safe-area-inset-bottom); }
 }

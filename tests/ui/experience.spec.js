@@ -10,6 +10,7 @@ const serious = (results) => results.violations
   .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
 
 test('no serious accessibility violations on sign-in, home, history, profile and the send dialog', async ({ page, request, signedIn }) => {
+  test.slow(); // five full axe scans
   await page.goto('/');
   expect(serious(await axe(page).analyze())).toEqual([]);
 

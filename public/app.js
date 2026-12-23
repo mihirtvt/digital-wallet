@@ -58,7 +58,7 @@ const state = {
   nextBefore: null,
   requests: { incoming: [], outgoing: [] },
   lastEntryId: 0,
-  pendingIncoming: 0,
+  seenRequests: null,
 };
 
 // ---------- Network: safe automatic retries ----------
@@ -97,13 +97,23 @@ async function api(method, path, { body, key, retry = false, headers = {}, auth 
 }
 
 // ---------- Toasts ----------
-function toast(message, kind = 'success') {
+// action: optional { label, run } button inside the toast (e.g. "View").
+function toast(message, kind = 'success', action = null) {
   const el = document.createElement('div');
   el.className = `toast ${kind}`;
-  const ic = kind === 'success' ? 'i-check' : kind === 'error' ? 'i-x' : kind === 'money' ? 'i-receive' : 'i-repeat';
-  el.innerHTML = `${icon(ic)}<span>${esc(message)}</span>`;
+  const ic = kind === 'success' ? 'i-check' : kind === 'error' ? 'i-x' : kind === 'money' ? 'i-receive' : kind === 'info' ? 'i-bell' : 'i-repeat';
+  el.innerHTML = `${icon(ic)}<span class="toast-text">${esc(message)}</span>`;
+  if (action) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn btn-ghost btn-sm toast-action';
+    b.textContent = action.label;
+    b.addEventListener('click', () => { el.remove(); action.run(); });
+    el.append(b);
+  }
   $('#toasts').append(el);
-  setTimeout(() => el.remove(), 5000);
+  // Toasts with a button stay longer so there is time to tap it.
+  setTimeout(() => el.remove(), action ? 9000 : 5000);
 }
 
 // ---------- Busy buttons (double-tap guard) ----------
@@ -374,30 +384,51 @@ setupTabs($('#requests-dialog [role="tablist"]'));
 async function loadRequests() {
   const r = await api('GET', '/requests');
   if (!r.ok) return;
+  const first = !state.seenRequests;
+  state.seenRequests ??= new Set();
+  // A request that arrived while the app is open gets a notification that
+  // says who is asking, how much and why, with a button to open it.
+  for (const rq of r.data.incoming) {
+    if (!first && rq.status === 'PENDING' && !state.seenRequests.has(rq.id)) {
+      const why = rq.note ? ` for “${rq.note}”` : '';
+      toast(`${rq.counterparty.name} requests ${rupees(rq.amount)}${why}`, 'info', { label: 'View', run: openRequestsSheet });
+    }
+    state.seenRequests.add(rq.id);
+  }
   state.requests = r.data;
   renderRequests();
 }
 
+// A request is a small card: who and how much on top, the full reason
+// (never cut off), then the actions on their own row.
 function requestRow(rq, incoming) {
   const who = rq.counterparty;
-  let side;
+  let actions = '';
+  let status = '';
   if (rq.status === 'PENDING' && incoming) {
-    side = `<div class="item-actions">
-      <button class="btn btn-danger btn-xs" type="button" data-decline="${esc(rq.id)}">Decline</button>
-      <button class="btn btn-primary btn-xs" type="button" data-pay-request="${esc(rq.id)}">Pay</button></div>`;
+    actions = `<div class="rq-actions">
+      <button class="btn btn-danger btn-sm" type="button" data-decline="${esc(rq.id)}">Decline</button>
+      <button class="btn btn-primary btn-sm" type="button" data-pay-request="${esc(rq.id)}">Pay ${rupees(rq.amount)}</button></div>`;
   } else if (rq.status === 'PENDING') {
-    side = `<button class="btn btn-ghost btn-xs" type="button" data-cancel="${esc(rq.id)}">Cancel</button>`;
+    actions = `<div class="rq-actions"><button class="btn btn-ghost btn-sm" type="button" data-cancel="${esc(rq.id)}">Cancel request</button></div>`;
   } else {
-    side = `<span class="status ${esc(rq.status)}">${esc(rq.status.toLowerCase())}</span>`;
+    status = `<span class="status ${esc(rq.status)}">${esc(rq.status.toLowerCase())}</span>`;
   }
   const label = incoming ? `${who.name} requests` : `You asked ${who.name}`;
-  return `<li data-request="${esc(rq.id)}">
-    <span class="avatar" aria-hidden="true">${esc(initials(who.name))}</span>
-    <div class="item-main">
-      <p class="item-title">${esc(label)}</p>
-      <p class="item-sub">${[rq.note, when(rq.created_at)].filter(Boolean).map(esc).join(' · ')}</p>
+  const reason = rq.note
+    ? `<p class="rq-reason"><span class="sr-only">Reason: </span>${esc(rq.note)}</p>`
+    : '<p class="rq-reason is-empty">No reason given</p>';
+  return `<li class="rq${rq.status === 'PENDING' ? '' : ' is-closed'}" data-request="${esc(rq.id)}">
+    <div class="rq-top">
+      <span class="avatar soft" aria-hidden="true">${esc(initials(who.name))}</span>
+      <div class="item-main">
+        <p class="rq-who">${esc(label)}</p>
+        <p class="item-sub">${esc(when(rq.created_at))}</p>
+      </div>
+      <div class="item-side"><span class="amount">${rupees(rq.amount)}</span>${status}</div>
     </div>
-    <div class="item-side"><span class="amount">${rupees(rq.amount)}</span>${side}</div>
+    ${reason}
+    ${actions}
   </li>`;
 }
 
@@ -413,13 +444,16 @@ function renderRequests() {
   $('#bell-label').textContent = pending ? `Requests, ${pending} waiting for you` : 'Requests';
 }
 
-$('#open-requests').addEventListener('click', () => {
+$('#open-requests').addEventListener('click', () => openRequestsSheet());
+
+function openRequestsSheet() {
   const d = $('#requests-dialog');
+  if (d.open) return;
   // Open on "To pay" when something is waiting, otherwise keep the last tab.
   if (state.requests.incoming.some((r) => r.status === 'PENDING')) $('#rq-tab-in').click();
   d.showModal();
   $('[role="tab"][aria-selected="true"]', d).focus();
-});
+}
 
 $('#requests-dialog').addEventListener('click', async (e) => {
   const pay = e.target.closest('[data-pay-request]');
@@ -500,8 +534,6 @@ function onFeedEvent(event, data) {
       }
     }
     state.lastEntryId = Math.max(state.lastEntryId, data.last_entry_id);
-    if (data.pending_incoming > state.pendingIncoming) toast('You have a new payment request', 'info');
-    state.pendingIncoming = data.pending_incoming;
     loadRecent();
     loadHistory();
     loadRequests();

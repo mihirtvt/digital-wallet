@@ -33,21 +33,29 @@ test('request money: the friend sees it live, pays with PIN, both sides update',
   await req.getByLabel("What's it for? (optional)").fill('Cab to airport');
   await req.getByRole('button', { name: 'Send request' }).click();
   await expect(ashaPage.locator('.toast').filter({ hasText: 'Requested ₹350.00 from Rahul Mehta' })).toBeVisible();
+
+  // Rahul's open app gets it live: a badge, and a notification that says
+  // who, how much and why, with View to open it.
+  const note = rahulPage.locator('.toast').filter({ hasText: 'Asha Verma requests ₹350.00 for “Cab to airport”' });
+  await expect(note).toBeVisible();
+  await expect(rahulPage.locator('#pending-badge')).toHaveText('1');
+  await expect(rahulPage.locator('#open-requests')).toHaveAccessibleName('Requests, 1 waiting for you');
+  await note.getByRole('button', { name: 'View' }).click();
+  await expect(rahulPage.getByRole('dialog', { name: 'Requests' })).toBeVisible();
+  const row = rahulPage.locator('#rq-in li').first();
+  await expect(row).toContainText('Asha Verma requests');
+  // The reason is shown in full on its own line, not cut off.
+  const reason = row.locator('.rq-reason');
+  await expect(reason).toHaveText('Reason: Cab to airport');
+
+  // Asha sees it under "Sent by me".
   const ashaSheet = await openRequests(ashaPage);
   await ashaSheet.getByRole('tab', { name: 'Sent by me' }).click();
   await expect(ashaPage.locator('#rq-out li').first()).toContainText('You asked Rahul Mehta');
-  await expect(ashaPage.locator('#rq-out li').first()).toContainText('Cancel');
+  await expect(ashaPage.locator('#rq-out li').first()).toContainText('Cancel request');
+  expect(await reason.evaluate((el) => el.scrollWidth <= el.clientWidth && getComputedStyle(el).whiteSpace !== 'nowrap')).toBe(true);
 
-  // Rahul's open app gets it live, with a badge.
-  await expect(rahulPage.locator('#pending-badge')).toHaveText('1');
-  await expect(rahulPage.locator('.toast').filter({ hasText: 'You have a new payment request' })).toBeVisible();
-  await expect(rahulPage.locator('#open-requests')).toHaveAccessibleName('Requests, 1 waiting for you');
-  await openRequests(rahulPage);
-  const row = rahulPage.locator('#rq-in li').first();
-  await expect(row).toContainText('Asha Verma requests');
-  await expect(row).toContainText('Cab to airport');
-
-  await row.getByRole('button', { name: 'Pay' }).click();
+  await row.getByRole('button', { name: 'Pay ₹350.00' }).click();
   const confirm = dialog(rahulPage, 'Pay request');
   await expect(confirm.locator('[data-pin-amount]')).toHaveText('₹350.00');
   await confirm.getByLabel('Enter PIN').fill(PIN);
